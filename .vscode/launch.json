@@ -1,0 +1,20 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Python Debugger: lightscope",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/lightscope/lightscope.py",
+            "console": "integratedTerminal",
+            "env": {
+                "lightscope_listen_interface": "oper1",
+                "lightscope_interface_allow_down": "true",
+                "lightscope_honeypot_enabled" : "false"
+            }
+        }
+    ]
+}
