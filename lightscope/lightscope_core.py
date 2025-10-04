@@ -1901,12 +1901,20 @@ def choose_mac_linux_interface():
       }
     """
     stats = psutil.net_if_stats()
+    if 'lightscope_listen_interface' in os.environ:
+        if os.environ['lightscope_listen_interface'] in stats:
+            logging.warning(f"lightscope listen interface restricted to {os.environ['lightscope_listen_interface']} by environment variable \'lightscope_listen_interface\'")
+            stats = {os.environ['lightscope_listen_interface']:stats[os.environ['lightscope_listen_interface']]}
     addrs = psutil.net_if_addrs()
     result = {}
 
     for iface, s in stats.items():
         if not s.isup:
-            continue
+            if 'lightscope_interface_allow_down' in os.environ:
+                if os.environ['lightscope_interface_allow_down'].lower() == 'true':
+                    pass
+                else:
+                    continue
 
         ipv4s = [
             a.address for a in addrs.get(iface, [])
@@ -2014,21 +2022,21 @@ def lightscope_run():
         
         top_unwanted_ports_consumer, top_unwanted_ports_producer = multiprocessing.Pipe(duplex=False)
         hp_upload_consumer, hp_upload_producer = multiprocessing.Pipe(duplex=False)
-
-        hp_proc = multiprocessing.Process(
-            target=_honeypot_worker,
-            args=(top_unwanted_ports_consumer, shared_open_honeypots, hp_upload_producer, external_network_information, config_settings, system_info),
-            daemon=True
-        )
-        hp_uploader = multiprocessing.Process(
-            target=send_honeypot_data,
-            args=(hp_upload_consumer,),
-            name="honeypot_uploader"
-        )
-        hp_proc.start()
-        hp_uploader.start()
-        # end honeypot
-
+            
+        if (('lightscope_honeypot_enabled' in os.environ) and (os.environ['lightscope_honeypot_enabled'].lower() == 'true') or (('lightscope_honeypot_enabled' not in os.environ))):
+            hp_proc = multiprocessing.Process(
+                target=_honeypot_worker,
+                args=(top_unwanted_ports_consumer, shared_open_honeypots, hp_upload_producer, external_network_information, config_settings, system_info),
+                daemon=True
+            )
+            hp_uploader = multiprocessing.Process(
+                target=send_honeypot_data,
+                args=(hp_upload_consumer,),
+                name="honeypot_uploader"
+            )
+            hp_proc.start()
+            hp_uploader.start()
+            # end honeypot
         # helper to spawn the three subprocesses for one interface
         def spawn_for_interface_mac_linux(iface, internal_ips, top_unwanted_ports_producer, shared_open_honeypots):
             # 1) make the two duplex pipes
