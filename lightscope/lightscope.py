@@ -345,7 +345,8 @@ def main():
     # ensure install
     current = get_installed_version()
     if not current:
-        if not install_or_upgrade():
+        # dont force a pip install of the package if we're in a debbuger
+        if ('DEBUGPY_RUNNING' in os.environ and os.environ['DEBUGPY_RUNNING'] != 'true') and (not install_or_upgrade()):
             logger.critical("Initial install failed")
             sys.exit(1)
         current = get_installed_version() or current
