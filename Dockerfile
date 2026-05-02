@@ -27,7 +27,8 @@ RUN pip install --no-cache-dir --upgrade pip && \
 WORKDIR /src
 COPY pyproject.toml README.md LICENSE ./
 COPY lightscope ./lightscope
-RUN pip install --no-cache-dir .
+RUN pip install --no-cache-dir . && \
+    pip uninstall -y pip setuptools wheel Cython
 
 
 FROM python:3.11-slim
