@@ -31,14 +31,14 @@ Keep PRs focused on a single change. Large changes should be discussed in an iss
 
 ```bash
 sudo apt-get install libpcap-dev python3-dev
-pip install -r requirements.txt
+pip install -e .
 ```
 
 ### macOS
 
 ```bash
 # libpcap is included with macOS
-pip install -r requirements.txt
+pip install -e .
 ```
 
 ### Windows
@@ -46,7 +46,7 @@ pip install -r requirements.txt
 1. Install Npcap from https://nmap.org/npcap/
 2. Install dependencies:
 ```bash
-pip install -r requirements.txt
+pip install -e .
 ```
 
 ### Running Locally
