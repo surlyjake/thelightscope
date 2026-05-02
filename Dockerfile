@@ -16,12 +16,18 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN python3 -m venv /opt/lightscope/venv
 ENV PATH=/opt/lightscope/venv/bin:$PATH
 
-# Copy python-libpcap first (for better layer caching)
+# Install vendored python-libpcap first to satisfy the marker dep
+# without PyPI fetch; subsequent `pip install .` will see it satisfied.
 COPY python-libpcap /tmp/python-libpcap
 RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir dpkt psutil requests cryptography packaging scapy && \
     pip install --no-cache-dir /tmp/python-libpcap && \
     rm -rf /tmp/python-libpcap
+
+# Install lightscope package + remaining deps from pyproject.toml
+WORKDIR /src
+COPY pyproject.toml README.md LICENSE ./
+COPY lightscope ./lightscope
+RUN pip install --no-cache-dir .
 
 
 FROM python:3.11-slim

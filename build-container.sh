@@ -73,60 +73,6 @@ check_prerequisites() {
     info "Prerequisites check passed"
 }
 
-# Create requirements.txt from pyproject.toml
-create_requirements() {
-    log "Creating requirements.txt..."
-    
-    if [[ -f "pyproject.toml" ]]; then
-        python3 -c "
-import tomllib
-import sys
-
-try:
-    with open('pyproject.toml', 'rb') as f:
-        data = tomllib.load(f)
-    
-    deps = data['project']['dependencies']
-    linux_deps = []
-    
-    for dep in deps:
-        if 'sys_platform' in dep:
-            if 'win32' not in dep:  # Include non-Windows deps
-                linux_deps.append(dep.split(';')[0].strip())
-        else:
-            linux_deps.append(dep)
-    
-    # Add container-specific dependencies
-    linux_deps.extend(['systemd-python', 'cryptography'])
-    
-    with open('requirements.txt', 'w') as f:
-        for dep in linux_deps:
-            f.write(dep + '\n')
-    
-    print('Requirements file created successfully')
-    
-except Exception as e:
-    print(f'Error creating requirements.txt: {e}', file=sys.stderr)
-    sys.exit(1)
-"
-    else
-        warn "pyproject.toml not found, creating minimal requirements.txt"
-        cat > requirements.txt << EOF
-psutil
-python-libpcap==0.5.2
-requests==2.32.3
-urllib3==2.2.3
-packaging
-scapy==2.6.1
-dpkt==1.9.8
-systemd-python
-cryptography
-EOF
-    fi
-    
-    info "Requirements file ready"
-}
-
 # Build the container image
 build_image() {
     local tag="$1"
@@ -139,10 +85,7 @@ build_image() {
     info "Tag: $tag"
     info "Platforms: $platforms"
     info "Git Commit: $GIT_COMMIT"
-    
-    # Create requirements.txt
-    create_requirements
-    
+
     # Build command
     local build_cmd="docker buildx build"
     
@@ -284,13 +227,7 @@ release_build() {
 # Clean up build artifacts
 clean_build() {
     log "Cleaning up build artifacts..."
-    
-    # Remove requirements.txt if we created it
-    if [[ -f "requirements.txt" ]]; then
-        rm requirements.txt
-        info "Removed requirements.txt"
-    fi
-    
+
     # Clean up Docker build cache
     docker buildx prune -f >/dev/null 2>&1 || true
     
